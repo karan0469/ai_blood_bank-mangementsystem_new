@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Spam Detector - Testing Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+        }
+        
+        .test-btn {
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+        
+        .test-btn:hover {
+            transform: translateY(-2px);
+            border-color: currentColor;
+        }
+        
+        .result-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 24px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .stat-card {
+            border-left: 4px solid;
+        }
+
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+    </style>
+</head>
+<body class="min-h-screen p-6">
+    <!-- Header -->
+    <div class="max-w-7xl mx-auto mb-8">
+        <div class="card p-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="w-14 h-14 bg-gradient-to-br from-blue-500 to-blue-700 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-shield-halved text-white text-2xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-800">AI Spam Detection System</h1>
+                        <p class="text-gray-600">Advanced Machine Learning Spam Filter Testing Dashboard</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <div class="text-sm text-gray-500">System Status</div>
+                    <div class="flex items-center space-x-2 text-green-600 font-semibold">
+                        <span class="w-2 h-2 bg-green-600 rounded-full animate-pulse"></span>
+                        <span id="systemStatus">Active</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Main Testing Panel -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Manual Test Form -->
+            <div class="card p-6">
+                <div class="flex items-center space-x-3 mb-6">
+                    <i class="fas fa-flask text-blue-600 text-xl"></i>
+                    <h2 class="text-xl font-bold text-gray-800">Manual Spam Detection Test</h2>
+                </div>
+                
+                <form id="testForm" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-user text-gray-400 mr-2"></i>Full Name
+                            </label>
+                            <input type="text" name="fullName" required 
+                                   class="w-full border-2 border-gray-200 rounded-lg px-4 py-3 focus:border-blue-500 focus:outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-envelope text-gray-400 mr-2"></i>Email Address
+                            </label>
+                            <input type="email" name="email" required 
+                                   class="w-full border-2 border-gray-200 rounded-lg px-4 py-3 focus:border-blue-500 focus:outline-none transition">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            <i class="fas fa-comment text-gray-400 mr-2"></i>Message Content
+                        </label>
+                        <textarea name="message" rows="4" required
+                                  class="w-full border-2 border-gray-200 rounded-lg px-4 py-3 focus:border-blue-500 focus:outline-none transition"
+                                  placeholder="Enter the message or content you want to test..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-blue-800 transition shadow-lg">
+                        <i class="fas fa-search mr-2"></i>Analyze for Spam
+                    </button>
+                </form>
+            </div>
+
+            <!-- Automated Test Suite -->
+            <div class="card p-6">
+                <div class="flex items-center space-x-3 mb-6">
+                    <i class="fas fa-vials text-purple-600 text-xl"></i>
+                    <h2 class="text-xl font-bold text-gray-800">Automated Test Suite</h2>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <button onclick="testSpamKeywords()" class="test-btn bg-red-50 text-red-700 px-4 py-4 rounded-lg hover:bg-red-100 text-left">
+                        <div class="flex items-start space-x-3">
+                            <i class="fas fa-exclamation-triangle text-xl mt-1"></i>
+                            <div>
+                                <div class="font-semibold">Spam Keywords Test</div>
+                                <div class="text-xs opacity-75 mt-1">Tests: viagra, casino, cryptocurrency</div>
+                            </div>
+                        </div>
+                    </button>
+                    
+                    <button onclick="testDisposableEmail()" class="test-btn bg-orange-50 text-orange-700 px-4 py-4 rounded-lg hover:bg-orange-100 text-left">
+                        <div class="flex items-start space-x-3">
+                            <i class="fas fa-envelope-open text-xl mt-1"></i>
+                            <div>
+                                <div class="font-semibold">Disposable Email Test</div>
+                                <div class="text-xs opacity-75 mt-1">Tests temporary email domains</div>
+                            </div>
+                        </div>
+                    </button>
+                    
+                    <button onclick="testExcessiveCaps()" class="test-btn bg-yellow-50 text-yellow-700 px-4 py-4 rounded-lg hover:bg-yellow-100 text-left">
+                        <div class="flex items-start space-x-3">
+                            <i class="fas fa-font text-xl mt-1"></i>
+                            <div>
+                                <div class="font-semibold">Excessive Caps Test</div>
+                                <div class="text-xs opacity-75 mt-1">ALL CAPITAL LETTERS detection</div>
+                            </div>
+                        </div>
+                    </button>
+                    
+                    <button onclick="testRateLimit()" class="test-btn bg-purple-50 text-purple-700 px-4 py-4 rounded-lg hover:bg-purple-100 text-left">
+                        <div class="flex items-start space-x-3">
+                            <i class="fas fa-clock text-xl mt-1"></i>
+                            <div>
+                                <div class="font-semibold">Rate Limit Test</div>
+                                <div class="text-xs opacity-75 mt-1">Multiple rapid requests</div>
+                            </div>
+                        </div>
+                    </button>
+                    
+                    <button onclick="testSuspiciousPatterns()" class="test-btn bg-pink-50 text-pink-700 px-4 py-4 rounded-lg hover:bg-pink-100 text-left">
+                        <div class="flex items-start space-x-3">
+                            <i class="fas fa-link text-xl mt-1"></i>
+                            <div>
+                                <div class="font-semibold">Pattern Detection Test</div>
+                                <div class="text-xs opacity-75 mt-1">URLs, credit cards, money patterns</div>
+                            </div>
+                        </div>
+                    </button>
+                    
+                    <button onclick="testLegitContent()" class="test-btn bg-green-50 text-green-700 px-4 py-4 rounded-lg hover:bg-green-100 text-left">
+                        <div class="flex items-start space-x-3">
+                            <i class="fas fa-check-circle text-xl mt-1"></i>
+                            <div>
+                                <div class="font-semibold">Legitimate Content Test</div>
+                                <div class="text-xs opacity-75 mt-1">Should pass all validations</div>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Test Result Display -->
+            <div id="resultPanel" class="card p-6 hidden">
+                <div class="flex items-center space-x-3 mb-4">
+                    <i class="fas fa-chart-line text-blue-600 text-xl"></i>
+                    <h2 class="text-xl font-bold text-gray-800">Detection Analysis</h2>
+                </div>
+                <div id="resultContent"></div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="space-y-6">
+            <!-- Statistics -->
+            <div class="card p-6">
+                <div class="flex items-center space-x-3 mb-6">
+                    <i class="fas fa-chart-pie text-green-600 text-xl"></i>
+                    <h2 class="text-xl font-bold text-gray-800">Statistics</h2>
+                </div>
+                
+                <div class="space-y-4" id="statsContainer">
+                    <div class="loader"></div>
+                </div>
+            </div>
+
+            <!-- Recent Spam Blocks -->
+            <div class="card p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-ban text-red-600 text-xl"></i>
+                        <h2 class="text-xl font-bold text-gray-800">Recent Blocks</h2>
+                    </div>
+                    <button onclick="loadSpamLog()" class="text-blue-600 hover:text-blue-800">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+                
+                <div id="spamLog" class="space-y-3 max-h-96 overflow-y-auto">
+                    <div class="loader"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+        let testCount = 0;
+
+        // Test connection on load
+        async function checkConnection() {
+            try {
+                const response = await fetch(`${API_URL}/stats`);
+                if (response.ok) {
+                    document.getElementById('systemStatus').textContent = 'Active';
+                    loadStats();
+                    loadSpamLog();
+                } else {
+                    throw new Error('Connection failed');
+                }
+            } catch (error) {
+                document.getElementById('systemStatus').textContent = 'Offline';
+                document.getElementById('systemStatus').className = 'text-red-600 font-semibold';
+                showNotification('Cannot connect to server. Please ensure backend is running on port 3000.', 'error');
+            }
+        }
+
+        // Load statistics
+        async function loadStats() {
+            try {
+                const response = await fetch(`${API_URL}/stats`);
+                const data = await response.json();
+                
+                const stats = data.stats;
+                const container = document.getElementById('statsContainer');
+                
+                container.innerHTML = `
+                    <div class="stat-card p-4 bg-blue-50 rounded-lg" style="border-color: #3b82f6;">
+                        <div class="text-sm text-gray-600 mb-1">Total Spam Blocked</div>
+                        <div class="text-3xl font-bold text-gray-800">${stats.spamBlocked || 0}</div>
+                    </div>
+                    <div class="stat-card p-4 bg-green-50 rounded-lg" style="border-color: #10b981;">
+                        <div class="text-sm text-gray-600 mb-1">Registered Donors</div>
+                        <div class="text-3xl font-bold text-gray-800">${stats.totalDonors || 0}</div>
+                    </div>
+                    <div class="stat-card p-4 bg-purple-50 rounded-lg" style="border-color: #8b5cf6;">
+                        <div class="text-sm text-gray-600 mb-1">Total Inventory</div>
+                        <div class="text-3xl font-bold text-gray-800">${stats.totalUnits || 0} units</div>
+                    </div>
+                    <div class="stat-card p-4 bg-orange-50 rounded-lg" style="border-color: #f97316;">
+                        <div class="text-sm text-gray-600 mb-1">Pending Requests</div>
+                        <div class="text-3xl font-bold text-gray-800">${stats.pendingRequests || 0}</div>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        // Test form submission
+        document.getElementById('testForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = {
+                fullName: formData.get('fullName'),
+                email: formData.get('email'),
+                message: formData.get('message')
+            };
+            
+            await testSpamDetection(data);
+        });
+
+        // Main spam detection test function
+        async function testSpamDetection(data) {
+            testCount++;
+            showLoading();
+            
+            try {
+                const response = await fetch(`${API_URL}/validate-email`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success && result.validation) {
+                    displayResult(result.validation, data);
+                } else {
+                    throw new Error(result.message || 'Test failed');
+                }
+            } catch (error) {
+                showNotification('Error: ' + error.message, 'error');
+                hideLoading();
+            }
+            
+            // Refresh stats and log
+            loadStats();
+            loadSpamLog();
+        }
+
+        // Display result
+        function displayResult(validation, testData) {
+            const panel = document.getElementById('resultPanel');
+            const content = document.getElementById('resultContent');
+            
+            panel.classList.remove('hidden');
+            hideLoading();
+            
+            const isSpam = validation.isSpam;
+            const confidence = (validation.confidence * 100).toFixed(1);
+            
+            const statusColor = isSpam ? 'red' : 'green';
+            const statusIcon = isSpam ? 'fa-times-circle' : 'fa-check-circle';
+            const statusText = isSpam ? 'SPAM DETECTED' : 'CONTENT VERIFIED';
+            
+            content.innerHTML = `
+                <div class="bg-${statusColor}-50 border-2 border-${statusColor}-200 rounded-xl p-6">
+                    <div class="flex items-center space-x-4 mb-6">
+                        <div class="w-16 h-16 bg-${statusColor}-100 rounded-full flex items-center justify-center">
+                            <i class="fas ${statusIcon} text-${statusColor}-600 text-3xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="text-2xl font-bold text-${statusColor}-800">${statusText}</h3>
+                            <p class="text-${statusColor}-600">Test #${testCount} completed</p>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-4xl font-bold text-${statusColor}-700">${confidence}%</div>
+                            <div class="text-sm text-${statusColor}-600">Confidence</div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div class="bg-white rounded-lg p-4">
+                            <div class="text-xs text-gray-500 mb-1">Email Status</div>
+                            <div class="font-semibold ${validation.isValid ? 'text-green-700' : 'text-red-700'}">
+                                ${validation.isValid ? '✓ Valid' : '✗ Invalid'}
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-lg p-4">
+                            <div class="text-xs text-gray-500 mb-1">Detection Method</div>
+                            <div class="font-semibold text-gray-800">AI Analysis</div>
+                        </div>
+                    </div>
+                    
+                    ${validation.reason ? `
+                        <div class="bg-white rounded-lg p-4 mb-4">
+                            <div class="text-xs text-gray-500 mb-2">Primary Detection Reason</div>
+                            <div class="font-semibold text-gray-800">${validation.reason}</div>
+                        </div>
+                    ` : ''}
+                    
+                    ${validation.details && validation.details.length > 0 ? `
+                        <div class="bg-white rounded-lg p-4">
+                            <div class="text-xs text-gray-500 mb-2">Detection Details</div>
+                            <ul class="space-y-2">
+                                ${validation.details.map(detail => `
+                                    <li class="flex items-start space-x-2 text-sm">
+                                        <i class="fas fa-chevron-right text-${statusColor}-600 mt-1"></i>
+                                        <span class="text-gray-700">${detail}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
+                </div>
+                
+                <div class="mt-4 p-4 bg-gray-50 rounded-lg">
+                    <div class="text-xs font-semibold text-gray-600 mb-2">TEST INPUT DATA</div>
+                    <div class="text-sm text-gray-700 space-y-1">
+                        <div><strong>Name:</strong> ${testData.fullName || testData.name || 'N/A'}</div>
+                        <div><strong>Email:</strong> ${testData.email || 'N/A'}</div>
+                        <div><strong>Message:</strong> ${testData.message ? testData.message.substring(0, 100) + '...' : 'N/A'}</div>
+                    </div>
+                </div>
+            `;
+            
+            // Scroll to result
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Quick test functions
+        function testSpamKeywords() {
+            testSpamDetection({
+                fullName: 'Test User',
+                email: 'test@example.com',
+                message: 'Buy viagra now! Click here for FREE casino games and cryptocurrency investment! Make money fast with this limited time offer!'
+            });
+        }
+
+        function testDisposableEmail() {
+            testSpamDetection({
+                fullName: 'Temporary User',
+                email: 'user@tempmail.com',
+                message: 'I would like to donate blood for the upcoming campaign.'
+            });
+        }
+
+        function testExcessiveCaps() {
+            testSpamDetection({
+                fullName: 'WINNER ALERT',
+                email: 'test@example.com',
+                message: 'CONGRATULATIONS!!! YOU ARE THE LUCKY WINNER OF ONE MILLION DOLLARS!!! CLAIM YOUR PRIZE NOW!!!'
+            });
+        }
+
+        async function testRateLimit() {
+            showNotification('Sending 6 rapid requests to test rate limiting...', 'info');
+            const email = `ratelimit${Date.now()}@test.com`;
+            
+            for (let i = 0; i < 6; i++) {
+                await testSpamDetection({
+                    fullName: `Rate Test ${i + 1}`,
+                    email: email,
+                    message: `Rapid request number ${i + 1}`
+                });
+                await new Promise(resolve => setTimeout(resolve, 300));
+            }
+        }
+
+        function testSuspiciousPatterns() {
+            testSpamDetection({
+                fullName: 'Suspicious User',
+                email: 'test@example.com',
+                message: 'Visit http://bit.ly/getrich for amazing deals! Use credit card 4532-1234-5678-9010. Transfer $999.99 now! Call 1-800-SCAM-NOW'
+            });
+        }
+
+        function testLegitContent() {
+            testSpamDetection({
+                fullName: 'John Michael Smith',
+                email: 'john.smith@gmail.com',
+                message: 'Hello, I am interested in donating blood. I am blood type A+ and would like to know about upcoming donation campaigns in my area. Thank you.'
+            });
+        }
+
+        // Load spam log
+        async function loadSpamLog() {
+            try {
+                const response = await fetch(`${API_URL}/spam-log`);
+                const result = await response.json();
+                
+                const logDiv = document.getElementById('spamLog');
+                
+                if (!result.success) {
+                    throw new Error('Failed to load spam log');
+                }
+                
+                const logs = result.spamLog || [];
+                
+                if (logs.length === 0) {
+                    logDiv.innerHTML = '<div class="text-center py-8 text-gray-500"><i class="fas fa-inbox text-3xl mb-2"></i><div>No spam blocks yet</div></div>';
+                    return;
+                }
+                
+                logDiv.innerHTML = logs.slice(-10).reverse().map(log => `
+                    <div class="bg-red-50 border-l-4 border-red-500 rounded-lg p-3">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="font-semibold text-red-800 text-sm">${log.endpoint || 'Unknown'}</span>
+                            <span class="text-xs text-gray-500">${formatTime(log.timestamp)}</span>
+                        </div>
+                        <div class="text-xs text-gray-700 space-y-1">
+                            <div><strong>Reason:</strong> ${log.reason}</div>
+                            <div><strong>Confidence:</strong> ${(log.confidence * 100).toFixed(1)}%</div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading spam log:', error);
+                document.getElementById('spamLog').innerHTML = 
+                    '<div class="text-center py-4 text-red-500">Error loading spam log</div>';
+            }
+        }
+
+        // Utility functions
+        function formatTime(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+            const minutes = Math.floor(diff / 60000);
+            
+            if (minutes < 1) return 'Just now';
+            if (minutes < 60) return `${minutes}m ago`;
+            if (minutes < 1440) return `${Math.floor(minutes / 60)}h ago`;
+            return date.toLocaleDateString();
+        }
+
+        function showLoading() {
+            const panel = document.getElementById('resultPanel');
+            const content = document.getElementById('resultContent');
+            panel.classList.remove('hidden');
+            content.innerHTML = '<div class="text-center py-12"><div class="loader"></div><p class="text-gray-600 mt-4">Analyzing content...</p></div>';
+        }
+
+        function hideLoading() {
+            // Loading will be replaced by result
+        }
+
+        function showNotification(message, type = 'info') {
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                info: 'bg-blue-500',
+                warning: 'bg-yellow-500'
+            };
+            
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 ${colors[type]} text-white px-6 py-4 rounded-lg shadow-lg z-50 max-w-md`;
+            notification.innerHTML = `
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-info-circle"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 5000);
+        }
+
+        // Initialize on page load
+        checkConnection();
+        setInterval(loadStats, 30000); // Refresh stats every 30 seconds
+    </script>
+</body>
+</html>
